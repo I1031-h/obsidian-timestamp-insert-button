@@ -30,9 +30,15 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     this.updateVisibility = () => {
       const view = this.app.workspace.getActiveViewOfType(MarkdownView);
       const overlayOpen = document.querySelector(
-        ".mobile-tab-switcher, .modal-container, .workspace-drawer.is-open, .workspace-drawer.mod-open"
+        ".mobile-tab-switcher, .modal-container, .workspace-drawer-backdrop, .workspace-drawer.is-open, .workspace-drawer.mod-open"
       );
-      this.container.style.display = view && !overlayOpen ? "flex" : "none";
+      const drawerOpen =
+        overlayOpen ||
+        (this.app.workspace.leftSplit &&
+          this.app.workspace.leftSplit.collapsed === false) ||
+        (this.app.workspace.rightSplit &&
+          this.app.workspace.rightSplit.collapsed === false);
+      this.container.style.display = view && !drawerOpen ? "flex" : "none";
     };
 
     this.registerEvent(
