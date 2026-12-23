@@ -2,23 +2,50 @@ const { Plugin, MarkdownView, Notice } = require("obsidian");
 
 module.exports = class TimestampInsertButtonPlugin extends Plugin {
   async onload() {
-    this.button = document.createElement("button");
-    this.button.className = "timestamp-insert-button";
-    this.button.type = "button";
-    this.button.textContent = "日時";
-    this.button.setAttribute("aria-label", "現在の日時を挿入");
-    this.button.addEventListener("click", () => this.insertTimestamp());
-    document.body.appendChild(this.button);
+    this.container = document.createElement("div");
+    this.container.className = "timestamp-insert-buttons";
+
+    this.dateButton = this.createButton("日時", "現在の日時を挿入", () =>
+      this.insertText(this.formatTimestamp())
+    );
+    this.timeButton = this.createButton("時刻", "現在の時刻を挿入", () =>
+      this.insertText(this.formatTime())
+    );
+
+    this.container.appendChild(this.dateButton);
+    this.container.appendChild(this.timeButton);
+    document.body.appendChild(this.container);
 
     this.addCommand({
       id: "insert-current-timestamp",
       name: "現在の日時を挿入",
-      editorCallback: () => this.insertTimestamp(),
+      editorCallback: () => this.insertText(this.formatTimestamp()),
+    });
+    this.addCommand({
+      id: "insert-current-time",
+      name: "現在の時刻を挿入",
+      editorCallback: () => this.insertText(this.formatTime()),
     });
   }
 
+  createButton(label, ariaLabel, onClick) {
+    const button = document.createElement("button");
+    button.className = "timestamp-insert-button";
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-label", ariaLabel);
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
   onunload() {
-    if (this.button) this.button.remove();
+    if (this.container) this.container.remove();
+  }
+
+  formatTime(date = new Date()) {
+    const hour = date.getHours();
+    const minute = String(date.getMinutes()).padStart(2, "0");
+    return `${hour}:${minute}`;
   }
 
   formatTimestamp(date = new Date()) {
@@ -26,12 +53,10 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     const month = date.getMonth() + 1;
     const day = date.getDate();
     const weekday = weekdays[date.getDay()];
-    const hour = date.getHours();
-    const minute = String(date.getMinutes()).padStart(2, "0");
-    return `${month}/${day} (${weekday}) ${hour}:${minute}`;
+    return `${month}/${day} (${weekday}) ${this.formatTime(date)}`;
   }
 
-  insertTimestamp() {
+  insertText(value) {
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     if (!view || !view.editor) {
       new Notice("ノートを開いてから押してください");
@@ -43,7 +68,7 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     const line = editor.getLine(cursor.line);
     const beforeCursor = line.slice(0, cursor.ch);
     const prefix = beforeCursor.trim().length === 0 ? "" : "\n\n";
-    const text = `${prefix}${this.formatTimestamp()}\n`;
+    const text = `${prefix}${value}\n`;
 
     editor.replaceRange(text, cursor);
     const insertedLines = text.split("\n");
