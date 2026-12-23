@@ -13,11 +13,11 @@
   min-width: 48px;
   height: 40px;
   padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
-  background: rgba(12, 12, 12, 0.82);
-  color: rgba(235, 235, 235, 0.88);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  background: rgba(5, 5, 5, 0.92);
+  color: rgba(225, 225, 225, 0.78);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
   font-size: 13px;
   font-weight: 600;
   touch-action: manipulation;
@@ -27,5 +27,5 @@
 
 .timestamp-insert-button:active {
   transform: scale(0.96);
-  background: rgba(28, 28, 28, 0.9);
+  background: rgba(18, 18, 18, 0.94);
 }
