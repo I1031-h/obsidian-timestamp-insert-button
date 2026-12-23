@@ -9,23 +9,25 @@
   gap: 8px;
 }
 
-.timestamp-insert-button {
+button.timestamp-insert-button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
   min-width: 48px;
   height: 40px;
   padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: rgba(5, 5, 5, 0.92);
-  color: rgba(225, 225, 225, 0.78);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 999px !important;
+  background: #050505 !important;
+  background-color: #050505 !important;
+  color: rgba(225, 225, 225, 0.76) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
   font-size: 13px;
   font-weight: 600;
   touch-action: manipulation;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
-.timestamp-insert-button:active {
+button.timestamp-insert-button:active {
   transform: scale(0.96);
-  background: rgba(18, 18, 18, 0.94);
+  background: #111111 !important;
+  background-color: #111111 !important;
 }
