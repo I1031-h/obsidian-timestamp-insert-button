@@ -26,6 +26,35 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       name: "現在の時刻を挿入",
       editorCallback: () => this.insertText(this.formatTime()),
     });
+
+    this.updateVisibility = () => {
+      const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+      const overlayOpen = document.querySelector(
+        ".mobile-tab-switcher, .modal-container, .workspace-drawer.is-open, .workspace-drawer.mod-open"
+      );
+      this.container.style.display = view && !overlayOpen ? "flex" : "none";
+    };
+
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", this.updateVisibility)
+    );
+    this.registerEvent(
+      this.app.workspace.on("layout-change", this.updateVisibility)
+    );
+    this.registerEvent(
+      this.app.workspace.on("file-open", this.updateVisibility)
+    );
+
+    this.observer = new MutationObserver(this.updateVisibility);
+    this.observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    this.app.workspace.onLayoutReady(this.updateVisibility);
+    this.updateVisibility();
   }
 
   createButton(label, ariaLabel, onClick) {
@@ -39,6 +68,7 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
   }
 
   onunload() {
+    if (this.observer) this.observer.disconnect();
     if (this.container) this.container.remove();
   }
 
