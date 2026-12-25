@@ -27,11 +27,24 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       editorCallback: () => this.insertText(this.formatTime()),
     });
 
+    this.editorFocused = false;
+    this.focusTimer = null;
+
     this.updatePosition = () => {
       const viewport = window.visualViewport;
       const layoutHeight = window.innerHeight;
-      const keyboardOpen =
+      const containerHeight = this.container.offsetHeight || 88;
+      const toolbar = document.querySelector(".mobile-toolbar");
+      const toolbarRect = toolbar ? toolbar.getBoundingClientRect() : null;
+      const toolbarVisible =
+        toolbarRect &&
+        toolbarRect.height > 0 &&
+        toolbarRect.top > 0 &&
+        toolbarRect.top < layoutHeight * 0.8;
+      const viewportShrunk =
         viewport && viewport.height < layoutHeight * 0.8;
+      const keyboardOpen =
+        this.editorFocused || toolbarVisible || viewportShrunk;
 
       if (!keyboardOpen) {
         this.container.style.top = "50%";
@@ -39,15 +52,55 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
         return;
       }
 
-      const containerHeight = this.container.offsetHeight || 88;
-      const toolbarClearance = 76;
-      const visibleBottom = viewport.offsetTop + viewport.height;
-      const top = Math.max(
-        72,
-        visibleBottom - containerHeight - toolbarClearance
-      );
-      this.container.style.top = `${top}px`;
+      let top;
+      if (toolbarVisible) {
+        top = toolbarRect.top - containerHeight - 12;
+      } else if (viewportShrunk) {
+        const visibleBottom = viewport.offsetTop + viewport.height;
+        top = visibleBottom - containerHeight - 76;
+      } else {
+        // Obsidian's native iOS toolbar/keyboard can sit outside the web
+        // view without shrinking visualViewport. Editor focus is the
+        // reliable signal there, so move the pair into the upper area.
+        top = layoutHeight * 0.32;
+      }
+
+      this.container.style.top = `${Math.max(72, top)}px`;
       this.container.style.transform = "none";
+    };
+
+    this.handleFocusIn = (event) => {
+      const target = event.target;
+      if (
+        target &&
+        target.closest &&
+        target.closest(
+          ".cm-editor, .markdown-source-view, [contenteditable='true']"
+        )
+      ) {
+        if (this.focusTimer) clearTimeout(this.focusTimer);
+        this.editorFocused = true;
+        this.updatePosition();
+      }
+    };
+
+    this.handleFocusOut = (event) => {
+      const next = event.relatedTarget;
+      if (next && this.container.contains(next)) return;
+      if (
+        next &&
+        next.closest &&
+        next.closest(
+          ".cm-editor, .markdown-source-view, [contenteditable='true']"
+        )
+      ) {
+        return;
+      }
+      if (this.focusTimer) clearTimeout(this.focusTimer);
+      this.focusTimer = setTimeout(() => {
+        this.editorFocused = false;
+        this.updatePosition();
+      }, 250);
     };
 
     this.updateVisibility = () => {
@@ -70,6 +123,8 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       window.visualViewport.addEventListener("scroll", this.updatePosition);
     }
     window.addEventListener("resize", this.updatePosition);
+    document.addEventListener("focusin", this.handleFocusIn);
+    document.addEventListener("focusout", this.handleFocusOut);
 
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", this.updateVisibility)
@@ -99,6 +154,7 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     button.type = "button";
     button.textContent = label;
     button.setAttribute("aria-label", ariaLabel);
+    button.addEventListener("pointerdown", (event) => event.preventDefault());
     button.addEventListener("click", onClick);
     return button;
   }
@@ -112,6 +168,13 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     if (this.updatePosition) {
       window.removeEventListener("resize", this.updatePosition);
     }
+    if (this.handleFocusIn) {
+      document.removeEventListener("focusin", this.handleFocusIn);
+    }
+    if (this.handleFocusOut) {
+      document.removeEventListener("focusout", this.handleFocusOut);
+    }
+    if (this.focusTimer) clearTimeout(this.focusTimer);
     if (this.container) this.container.remove();
   }
 
