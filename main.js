@@ -27,6 +27,29 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       editorCallback: () => this.insertText(this.formatTime()),
     });
 
+    this.updatePosition = () => {
+      const viewport = window.visualViewport;
+      const layoutHeight = window.innerHeight;
+      const keyboardOpen =
+        viewport && viewport.height < layoutHeight * 0.8;
+
+      if (!keyboardOpen) {
+        this.container.style.top = "50%";
+        this.container.style.transform = "translateY(-50%)";
+        return;
+      }
+
+      const containerHeight = this.container.offsetHeight || 88;
+      const toolbarClearance = 76;
+      const visibleBottom = viewport.offsetTop + viewport.height;
+      const top = Math.max(
+        72,
+        visibleBottom - containerHeight - toolbarClearance
+      );
+      this.container.style.top = `${top}px`;
+      this.container.style.transform = "none";
+    };
+
     this.updateVisibility = () => {
       const view = this.app.workspace.getActiveViewOfType(MarkdownView);
       const overlayOpen = document.querySelector(
@@ -39,7 +62,14 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
         (this.app.workspace.rightSplit &&
           this.app.workspace.rightSplit.collapsed === false);
       this.container.style.display = view && !drawerOpen ? "flex" : "none";
+      this.updatePosition();
     };
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", this.updatePosition);
+      window.visualViewport.addEventListener("scroll", this.updatePosition);
+    }
+    window.addEventListener("resize", this.updatePosition);
 
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", this.updateVisibility)
@@ -75,6 +105,13 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
 
   onunload() {
     if (this.observer) this.observer.disconnect();
+    if (window.visualViewport && this.updatePosition) {
+      window.visualViewport.removeEventListener("resize", this.updatePosition);
+      window.visualViewport.removeEventListener("scroll", this.updatePosition);
+    }
+    if (this.updatePosition) {
+      window.removeEventListener("resize", this.updatePosition);
+    }
     if (this.container) this.container.remove();
   }
 
