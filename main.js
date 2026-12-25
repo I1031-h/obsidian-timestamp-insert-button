@@ -35,41 +35,8 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     this.focusTimer = null;
 
     this.updatePosition = () => {
-      const viewport = window.visualViewport;
-      const layoutHeight = window.innerHeight;
-      const containerHeight = this.container.offsetHeight || 88;
-      const toolbar = document.querySelector(".mobile-toolbar");
-      const toolbarRect = toolbar ? toolbar.getBoundingClientRect() : null;
-      const toolbarVisible =
-        toolbarRect &&
-        toolbarRect.height > 0 &&
-        toolbarRect.top > 0 &&
-        toolbarRect.top < layoutHeight * 0.8;
-      const viewportShrunk =
-        viewport && viewport.height < layoutHeight * 0.8;
-      const keyboardOpen =
-        this.editorFocused || toolbarVisible || viewportShrunk;
-
-      if (!keyboardOpen) {
-        this.container.style.top = "50%";
-        this.container.style.transform = "translateY(-50%)";
-        return;
-      }
-
-      let top;
-      if (toolbarVisible) {
-        top = toolbarRect.top - containerHeight - 12;
-      } else if (viewportShrunk) {
-        const visibleBottom = viewport.offsetTop + viewport.height;
-        top = visibleBottom - containerHeight - 76;
-      } else {
-        // Obsidian's native iOS toolbar/keyboard can sit outside the web
-        // view without shrinking visualViewport. Editor focus is the
-        // reliable signal there, so move the pair into the upper area.
-        top = layoutHeight * 0.32;
-      }
-
-      this.container.style.top = `${Math.max(72, top)}px`;
+      // Keep one fixed position whether the keyboard is open or closed.
+      this.container.style.top = "32%";
       this.container.style.transform = "none";
     };
 

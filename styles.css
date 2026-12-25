@@ -1,14 +1,12 @@
 .timestamp-insert-buttons {
   position: fixed;
   right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 32%;
+  transform: none;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: top 180ms ease, transform 180ms ease;
-  will-change: top, transform;
 }
 
 button.timestamp-insert-button {
