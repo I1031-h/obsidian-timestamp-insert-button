@@ -2,6 +2,10 @@ const { Plugin, MarkdownView, Notice } = require("obsidian");
 
 module.exports = class TimestampInsertButtonPlugin extends Plugin {
   async onload() {
+    document
+      .querySelectorAll(".timestamp-insert-buttons")
+      .forEach((element) => element.remove());
+
     this.container = document.createElement("div");
     this.container.className = "timestamp-insert-buttons";
 
@@ -84,6 +88,21 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       }
     };
 
+    this.handleEditorPointerDown = (event) => {
+      const target = event.target;
+      if (
+        target &&
+        target.closest &&
+        target.closest(
+          ".cm-editor, .markdown-source-view, [contenteditable='true']"
+        )
+      ) {
+        if (this.focusTimer) clearTimeout(this.focusTimer);
+        this.editorFocused = true;
+        this.updatePosition();
+      }
+    };
+
     this.handleFocusOut = (event) => {
       const next = event.relatedTarget;
       if (next && this.container.contains(next)) return;
@@ -100,10 +119,15 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
       this.focusTimer = setTimeout(() => {
         this.editorFocused = false;
         this.updatePosition();
-      }, 250);
+      }, 50);
     };
 
     this.updateVisibility = () => {
+      document
+        .querySelectorAll(".timestamp-insert-buttons")
+        .forEach((element) => {
+          if (element !== this.container) element.remove();
+        });
       const view = this.app.workspace.getActiveViewOfType(MarkdownView);
       const overlayOpen = document.querySelector(
         ".mobile-tab-switcher, .modal-container, .workspace-drawer-backdrop, .workspace-drawer.is-open, .workspace-drawer.mod-open"
@@ -125,6 +149,11 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     window.addEventListener("resize", this.updatePosition);
     document.addEventListener("focusin", this.handleFocusIn);
     document.addEventListener("focusout", this.handleFocusOut);
+    document.addEventListener(
+      "pointerdown",
+      this.handleEditorPointerDown,
+      true
+    );
 
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", this.updateVisibility)
@@ -173,6 +202,13 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     }
     if (this.handleFocusOut) {
       document.removeEventListener("focusout", this.handleFocusOut);
+    }
+    if (this.handleEditorPointerDown) {
+      document.removeEventListener(
+        "pointerdown",
+        this.handleEditorPointerDown,
+        true
+      );
     }
     if (this.focusTimer) clearTimeout(this.focusTimer);
     if (this.container) this.container.remove();
