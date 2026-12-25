@@ -207,7 +207,7 @@ module.exports = class TimestampInsertButtonPlugin extends Plugin {
     const line = editor.getLine(cursor.line);
     const beforeCursor = line.slice(0, cursor.ch);
     const prefix = beforeCursor.trim().length === 0 ? "" : "\n\n";
-    const text = `${prefix}${value}\n`;
+    const text = `${prefix}${value}`;
 
     editor.replaceRange(text, cursor);
     const insertedLines = text.split("\n");
